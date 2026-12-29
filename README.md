@@ -1,4 +1,6 @@
-# The Shape of a Complex Eigenvector: interactive companion
+# A Complex Eigenvector Is an Ellipse: From Rotation to Amplification
+
+Interactive companion to the note.
 
 A static website, in its two-part version (one flow field, with an optional trajectory). There is nothing to install or build: open `index.html` in a browser.
 
