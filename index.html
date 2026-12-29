@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Real and complex eigenvectors</title>
+<meta name="claude:search" content="An interactive companion to a mathematics note on complex eigenvectors. One flow field with a large switch between real and complex eigenvalues. Drag two vectors, which are the eigenvectors or the real and imaginary parts of one, with a trajectory drawn on the flow and plotted against time, all on one screen. Set like a LaTeX paper, with blue, orange and purple on white.">
+<meta name="description" content="Drag two vectors and see the flow of a 2 by 2 matrix with real or complex eigenvalues.">
+<link rel="icon" href="favicon.svg">
+<link rel="stylesheet" href="vendor/katex/katex.min.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div><h1>The Shape of a Complex Eigenvector</h1><p class="by">An interactive companion to the note by Itamar Daniel Landau</p></div>
+  <div class="choose" role="group" aria-label="Kind of eigenvalues">
+    <button id="k-real" type="button"><b>Real eigenvalues</b><span>diagonalize</span></button>
+    <button id="k-complex" type="button"><b>Complex eigenvalues</b><span>rotatize</span></button>
+  </div>
+</header>
+<main>
+<section class="field" aria-label="Flow field">
+  <div class="plane" id="plane"></div>
+  <div class="eq" id="eq" tabindex="0" role="group" aria-label="The matrix and its factors, in numbers"></div>
+</section>
+
+<section class="controls" aria-label="Eigenvectors and eigenvalues">
+  <p class="if-real">The two vectors are the eigenvectors, the directions that the matrix preserves. Drag either tip.</p>
+  <p id="tied" class="if-complex" hidden></p>
+  <p id="untied" class="if-complex">The same two vectors are now the imaginary and real parts of one eigenvector, <span class="nb" data-tex="\bm u=\textcolor{#C55A11}{\bm w_2}+i\,\textcolor{#2166AC}{\bm w_1}"></span>. They draw an ellipse.</p>
+  <div id="e-real" class="eig if-real"></div>
+  <div id="e-complex" class="eig dialrow if-complex"></div>
+  <dl class="if-real"><div><dt>Angle between them</dt><dd id="angle"></dd></div></dl>
+  <dl class="if-complex"><div class="two"><div><dt><span id="a-name">Decay</span> <i>a</i></dt><dd id="a-val"></dd></div><div><dt>Rotation <i>b</i></dt><dd id="b-val"></dd></div></div><div><dt>Aspect ratio <i>κ</i></dt><dd id="kappa"></dd></div></dl>
+  <div class="guides if-complex">
+    <label for="g-axes"><input type="checkbox" id="g-axes" checked><svg viewBox="0 0 34 8" aria-hidden="true"><path class="axes2" d="M1,4H33"/></svg>Major/minor axes</label><button id="to-axes" class="tie" type="button" aria-pressed="false" aria-label="Tie the vectors to the major and minor axes">Tie vectors</button>
+    <label for="g-equal"><input type="checkbox" id="g-equal"><svg viewBox="0 0 34 8" aria-hidden="true"><path class="equal2" d="M1,4H33"/></svg>Equal lengths</label><button id="to-equal" class="tie" type="button" aria-pressed="false" aria-label="Tie the vectors to equal lengths">Tie vectors</button>
+  </div>
+  <div class="row if-real"><button id="r-perp" type="button">Perpendicular</button><button id="r-close" type="button">Close</button><button id="r-saddle" type="button">Saddle</button></div>
+  <div class="row if-complex"><button id="c-circle" type="button">Circle</button><button id="c-three" type="button" title="The excitatory–inhibitory circuit of Section 3.4, with time measured in different units: κ = 3 and |a|/b = 0.5">Circuit example</button><button id="c-grow" type="button">Growing</button></div>
+  <div class="sym" id="sym"></div>
+  <div class="row last"><button id="add" class="main" type="button" aria-expanded="true" aria-controls="trajectory">Hide the trajectory</button><button id="flow" class="quiet" type="button">Freeze the flow</button></div>
+</section>
+
+<section id="phase" class="if-complex" aria-label="The phase of the eigenvector" hidden>
+  <div class="words">
+    <h2>The phase is free</h2>
+    <p>Fix the length of the eigenvector and one freedom is left. For any phase <i>φ</i>, <span class="nb" data-tex="e^{i\varphi}\bm u"></span> is an equally good eigenvector. Its parts slide around one ellipse, and the matrix stays the same.</p>
+  </div>
+  <div class="turn"><div id="phase-dial"></div><div><button id="spin" class="main" type="button">Rotate</button><p>or drag the point.</p></div></div>
+  <figure><figcaption>Squared lengths <span class="key"><b class="min">Im <i>u</i></b> <b class="maj">Re <i>u</i></b> <b class="gray2">sum</b></span></figcaption><div class="plot" id="p-len"></div></figure>
+  <p class="foot">The sum never changes, and neither does the shaded area.</p>
+</section>
+
+<section id="trajectory" aria-label="Trajectory against time">
+  <div class="clock"><button id="play" type="button">Pause</button><input type="range" id="time" min="0" max="10" step="0.01" value="0" aria-label="Time"><span><i>t</i> = <output id="time-out" for="time">0.0</output></span></div>
+  <div class="plots">
+    <figure><figcaption><span>Gain <small>length ÷ starting length</small></span> <span class="key"><b class="ink">state</b> <b class="hot">largest</b></span></figcaption><div class="plot" id="t-len"></div></figure>
+    <figure class="if-complex"><figcaption><span>The race <small>rates ÷ <i>b</i></small></span> <span class="key"><b class="ink">stretch</b> <b class="gray" id="decay-key">decay</b></span></figcaption><div class="plot" id="t-race"></div></figure>
+    <figure id="f-std"><figcaption><span class="if-real">Standard basis</span><span class="if-complex pick2" role="group" aria-label="Basis for the coordinates"><button type="button" data-basis="std">Standard</button><button type="button" data-basis="own">Rotatized</button> basis</span> <span class="key"><b class="ink"><i>z</i><sub>1</sub></b> <b class="gray"><i>z</i><sub>2</sub></b></span></figcaption><div class="plot" id="t-std"></div></figure>
+    <figure id="f-own"><figcaption><span class="if-real">Basis of eigenvectors</span><span class="if-complex pick2" role="group" aria-label="Basis for the coordinates"><button type="button" data-basis="std">Standard</button><button type="button" data-basis="own">Rotatized</button> basis</span> <span class="key"><b class="c1"><i>x</i><sub>1</sub></b> <b class="c2"><i>x</i><sub>2</sub></b></span></figcaption><div class="plot" id="t-own"></div></figure>
+  </div>
+  <div class="after"><p id="say"></p><button id="best" type="button">Start for the largest gain</button></div>
+</section>
+</main>
+<script src="vendor/katex/katex.min.js"></script>
+<script src="js/math.js"></script>
+<script src="js/plane.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
